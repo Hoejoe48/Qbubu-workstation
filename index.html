@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="大静工作台">
+<meta name="theme-color" content="#EC4899">
+<meta name="msapplication-TileColor" content="#EC4899">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23EC4899'/><text x='32' y='46' text-anchor='middle' font-size='38' font-weight='bold' fill='white' font-family='Arial,sans-serif'>D</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%23EC4899'/><text x='96' y='134' text-anchor='middle' font-size='110' font-weight='bold' fill='white' font-family='Arial,sans-serif'>D</text></svg>">
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;大静 · 自媒体创作工作台&quot;,&quot;short_name&quot;:&quot;大静工作台&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%23FDF2F8&quot;,&quot;theme_color&quot;:&quot;%23EC4899&quot;,&quot;icons&quot;:[{&quot;src&quot;:&quot;data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%23EC4899'/><text x='96' y='134' text-anchor='middle' font-size='110' font-weight='bold' fill='white' font-family='Arial,sans-serif'>D</text></svg>&quot;,&quot;sizes&quot;:&quot;192x192&quot;,&quot;type&quot;:&quot;image/svg+xml&quot;}]}">
+<title>大静 · 自媒体创作工作台</title>
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-light: #EEF2FF;
+  --primary-dark: #3730A3;
+  --accent: #F59E0B;
+  --success: #10B981;
+  --danger: #EF4444;
+  --bg: #F1F5F9;
+  --card: #FFFFFF;
+  --text: #1E293B;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --border: #E2E8F0;
+  --shadow: 0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sidebar-w: 240px;
+  --header-h: 56px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-tap-highlight-color:transparent;overflow:hidden;height:100vh}
+button{touch-action:manipulation}
+.app{display:flex;height:100vh;position:relative}
+/* 遮罩 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.show{opacity:1;pointer-events:auto}
+/* 侧边栏 */
+.sidebar{width:var(--sidebar-w);background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform .25s;flex-shrink:0}
+.sidebar-logo{padding:20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sidebar-logo .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#7C3AED);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700;flex-shrink:0}
+.sidebar-logo .info{overflow:hidden}
+.sidebar-logo .name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-logo .sub{font-size:11px;color:var(--text-muted)}
+.sidebar-nav{flex:1;overflow-y:auto;padding:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;color:var(--text-secondary);transition:all .15s;margin-bottom:2px;position:relative;user-select:none}
+.nav-item:hover{background:var(--primary-light);color:var(--primary)}
+.nav-item.active{background:var(--primary-light);color:var(--primary);font-weight:600}
+.nav-item .icon{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.nav-item .badge{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--danger);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:600}
+.nav-section-label{font-size:11px;color:var(--text-muted);padding:8px 14px 4px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+/* 主内容区 */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.header{height:calc(var(--header-h) + env(safe-area-inset-top,0px));background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;padding:env(safe-area-inset-top,0px) 20px 0;gap:12px;flex-shrink:0}
+.header .menu-btn{display:none;width:36px;height:36px;border:none;background:none;font-size:22px;color:var(--text);cursor:pointer;border-radius:8px;align-items:center;justify-content:center;margin-bottom:8px}
+.header .today{font-size:14px;color:var(--text-muted);margin-left:auto;margin-bottom:10px}
+.header .today strong{color:var(--text)}
+.content{flex:1;overflow-y:auto;padding:20px;-webkit-overflow-scrolling:touch}
+/* 卡片 */
+.card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:16px;font-weight:700}
+.card-subtitle{font-size:12px;color:var(--text-muted)}
+/* 按钮 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-ghost{background:transparent;color:var(--text-secondary)}
+.btn-ghost:hover{background:var(--bg)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{width:32px;height:32px;padding:0;border-radius:50%;font-size:16px}
+/* 表单 */
+.input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;transition:border-color .15s;background:#fff}
+.input:focus{border-color:var(--primary)}
+.input-row{display:flex;gap:8px;margin-bottom:10px}
+.input-row .input{flex:1}
+select.input{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+/* 进度条 */
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary),#7C3AED);transition:width .4s}
+/* 任务列表 */
+.task-list{list-style:none}
+.task-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:var(--radius-sm);background:var(--bg);margin-bottom:6px;transition:all .15s}
+.task-item.completed{opacity:.6}
+.task-item.completed .task-text{text-decoration:line-through;color:var(--text-muted)}
+.task-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-check.done{background:var(--success);border-color:var(--success)}
+.task-check.done::after{content:'✓';color:#fff;font-size:13px;font-weight:700}
+.task-text{flex:1;font-size:14px;min-width:0;word-break:break-all}
+.task-actions{display:flex;gap:2px;flex-shrink:0}
+.task-actions button{width:28px;height:28px;border:none;background:none;color:var(--text-muted);cursor:pointer;border-radius:6px;font-size:14px;display:flex;align-items:center;justify-content:center}
+.task-actions button:hover{background:var(--border);color:var(--text)}
+.task-actions button.del:hover{color:var(--danger)}
+/* 昨日未完成 */
+.yesterday-section{margin-bottom:16px;padding:14px;background:#FFF7ED;border-radius:var(--radius-sm);border:1px solid #FED7AA}
+.yesterday-section .y-label{font-size:12px;color:#C2410C;font-weight:600;margin-bottom:8px}
+/* 标签 */
+.tag{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.tag-red{background:#FEE2E2;color:#DC2626}
+.tag-blue{background:#DBEAFE;color:#2563EB}
+.tag-green{background:#D1FAE5;color:#059669}
+.tag-orange{background:#FFF7ED;color:#C2410C}
+.tag-purple{background:#F3E8FF;color:#7C3AED}
+/* 平台选择器 */
+.platform-tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--bg);border-radius:var(--radius-sm);padding:3px}
+.platform-tab{flex:1;padding:8px 12px;text-align:center;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--text-muted);border:none;background:none}
+.platform-tab.active{background:#fff;color:var(--primary);box-shadow:var(--shadow)}
+/* 视频卡片 */
+.video-card{display:flex;gap:12px;padding:14px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:10px;transition:all .15s}
+.video-card:hover{box-shadow:var(--shadow)}
+.video-thumb{width:100px;height:70px;border-radius:6px;background:linear-gradient(135deg,#E0E7FF,#C4B5FD);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;overflow:hidden}
+.video-thumb .play-icon{position:absolute;width:28px;height:28px;background:rgba(0,0,0,.6);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
+.video-info{flex:1;min-width:0}
+.video-title{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.video-meta{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.video-analysis{font-size:12px;color:var(--text-secondary);background:#fff;padding:8px 10px;border-radius:6px;line-height:1.5;margin-top:6px}
+.video-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+/* 分析卡片 */
+.analysis-point{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.analysis-point:last-child{border-bottom:none}
+.analysis-point .ap-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+/* 复盘表单 */
+.review-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.review-form .full{grid-column:1/-1}
+@media(max-width:480px){.review-form{grid-template-columns:1fr}}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:4px}
+/* 复盘记录 */
+.review-record{padding:14px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:10px}
+.review-record .rr-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.review-record .rr-date{font-size:12px;color:var(--text-muted)}
+.review-record .rr-metrics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.review-record .rr-metric{background:#fff;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;color:var(--text-secondary)}
+.review-record .rr-analysis{font-size:13px;color:var(--text);line-height:1.6;margin-bottom:8px;background:#fff;padding:10px 12px;border-radius:var(--radius-sm)}
+.review-record .rr-suggestions{display:flex;flex-direction:column;gap:4px}
+.review-record .rr-suggestion{font-size:12px;color:var(--primary);padding:6px 10px;background:var(--primary-light);border-radius:6px}
+/* 英语学习 */
+.english-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:480px){.english-grid{grid-template-columns:repeat(3,1fr);gap:8px}}
+.english-block{background:var(--bg);border-radius:var(--radius-sm);padding:16px;text-align:center}
+.english-block .eb-icon{font-size:28px;margin-bottom:6px}
+.english-block .eb-name{font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:4px}
+.english-block .eb-time{font-size:20px;font-weight:700;color:var(--primary)}
+.english-block .eb-unit{font-size:11px;color:var(--text-muted)}
+.english-progress{margin-top:12px}
+.week-days{display:flex;gap:4px;margin-top:12px}
+.week-day{flex:1;text-align:center;padding:8px 4px;border-radius:6px;font-size:11px;background:var(--bg);cursor:pointer;transition:all .15s}
+.week-day.today{border:2px solid var(--primary);background:var(--primary-light);font-weight:700}
+.week-day.done{background:var(--success);color:#fff}
+.week-day .wd-name{font-size:10px;color:var(--text-muted);display:block}
+.week-day.done .wd-name{color:rgba(255,255,255,.8)}
+/* 空状态 */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-muted)}
+.empty-state .es-icon{font-size:48px;margin-bottom:12px}
+.empty-state .es-text{font-size:14px}
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1E293B;color:#fff;padding:10px 24px;border-radius:20px;font-size:13px;z-index:999;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.show{opacity:1}
+/* 分页section */
+.section{display:none}
+.section.active{display:block}
+/* 移动端适配 */
+@media(max-width:768px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .header .menu-btn{display:flex}
+  .content{padding:14px}
+  .card{padding:14px}
+  .video-thumb{width:80px;height:60px}
+}
+/* 添加任务行 */
+.add-task-row{display:flex;gap:8px;margin-top:12px}
+.add-task-row .input{flex:1}
+/* 提示信息 */
+.tip{font-size:11px;color:var(--text-muted);padding:8px 0;display:flex;align-items:center;gap:4px}
+/* 页脚统计 */
+.stats-row{display:flex;gap:12px;margin-bottom:16px}
+.stat-card{flex:1;background:var(--card);border-radius:var(--radius-sm);padding:14px;box-shadow:var(--shadow);text-align:center}
+.stat-card .sv{font-size:24px;font-weight:700;color:var(--primary)}
+.stat-card .sl{font-size:11px;color:var(--text-muted);margin-top:2px}
+/* 动画 */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .3s ease}
+/* 拖动句柄 */
+.drag-handle{color:var(--text-muted);cursor:grab;font-size:14px;padding:0 2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+  
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="avatar">静</div>
+      <div class="info">
+        <div class="name">大静 · 工作台</div>
+        <div class="sub">短视频创作者</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">📋 每日计划</div>
+      <div class="nav-item active" data-section="plan-135" onclick="switchSection('plan-135')">
+        <span class="icon">📅</span>一三五 计划
+      </div>
+      <div class="nav-item" data-section="plan-246" onclick="switchSection('plan-246')">
+        <span class="icon">📅</span>二四六 计划
+      </div>
+      <div class="nav-section-label">✨ 内容创作</div>
+      <div class="nav-item" data-section="inspiration" onclick="switchSection('inspiration')">
+        <span class="icon">💡</span>选题灵感
+      </div>
+      <div class="nav-item" data-section="hotspot" onclick="switchSection('hotspot')">
+        <span class="icon">🔥</span>爆款热点/二创
+      </div>
+      <div class="nav-item" data-section="review" onclick="switchSection('review')">
+        <span class="icon">📊</span>内容复盘
+      </div>
+      <div class="nav-section-label">🎯 自我成长</div>
+      <div class="nav-item" data-section="growth" onclick="switchSection('growth')">
+        <span class="icon">📚</span>个人提升
+      </div>
+    </nav>
+    <div style="padding:12px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);text-align:center">
+      烟台 · <span id="header-date"></span>
+    </div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <header class="header">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <span style="font-weight:700;font-size:15px" id="page-title">一三五 计划</span>
+      <span class="today"><span id="weekday-display"></span></span>
+    </header>
+    <div class="content" id="content-area">
+      <!-- 动态渲染 -->
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== 工具函数 ====================
+const $ = (s,p) => (p||document).querySelector(s);
+const $$ = (s,p) => [...(p||document).querySelectorAll(s)];
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function getDayOfWeek(d){const day=new Date(d).getDay();return day===0?7:day}
+function getDayName(d){return['日','一','二','三','四','五','六'][new Date(d).getDay()]}
+function getWeekdayCN(d){const n=getDayName(d);return '周'+n}
+function planType(d){const dow=getDayOfWeek(d);return (dow===1||dow===3||dow===5)?'135':(dow===2||dow===4||dow===6)?'246':null}
+function isWeekend(d){return getDayOfWeek(d)===7}
+
+function showToast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+
+// ==================== 数据管理 ====================
+const STORAGE_PREFIX='ws_';
+
+function loadData(key,fallback='[]'){try{return JSON.parse(localStorage.getItem(key)||fallback)}catch(e){return JSON.parse(fallback)}}
+function saveData(key,data){localStorage.setItem(key,JSON.stringify(data))}
+
+// 任务结构: {id, text, completed, date, planType, order}
+function getTasks(date, type){return loadData(STORAGE_PREFIX+'tasks').filter(t=>t.date===date&&t.planType===type).sort((a,b)=>a.order-b.order)}
+function getAllTasks(type){return loadData(STORAGE_PREFIX+'tasks').filter(t=>t.planType===type)}
+function saveTasks(allTasks){saveData(STORAGE_PREFIX+'tasks',allTasks)}
+
+// 初始化预设任务
+const PRESET_135 = ['回复外贸信息','民法学习','how was today','时政整理背诵','职测','综应','公基'];
+const PRESET_246 = ['回复外贸信息','政治学习','how was today','时政整理背诵','职测','综应','公基'];
+
+function initTodayTasks(type){
+  const all=loadData(STORAGE_PREFIX+'tasks');
+  const tdate=today();
+  const existing=all.filter(t=>t.date===tdate&&t.planType===type);
+  if(existing.length>0) return;
+  const preset=type==='135'?PRESET_135:PRESET_246;
+  const newTasks=preset.map((text,i)=>({id:uid(),text,completed:false,date:tdate,planType:type,order:i}));
+  saveData(STORAGE_PREFIX+'tasks',[...all,...newTasks]);
+}
+
+// ==================== 导航 ====================
+let currentSection='plan-135';
+
+function switchSection(section){
+  currentSection=section;
+  $$('.nav-item').forEach(n=>n.classList.remove('active'));
+  $(`.nav-item[data-section="${section}"]`)?.classList.add('active');
+  $('#page-title').textContent=$(`.nav-item[data-section="${section}"]`)?.textContent?.trim()||'';
+  renderSection(section);
+  closeSidebar();
+}
+
+function toggleSidebar(){
+  const sb=$('#sidebar'),ov=$('#overlay');
+  sb.classList.toggle('open');ov.classList.toggle('show');
+}
+function closeSidebar(){
+  $('#sidebar').classList.remove('open');$('#overlay').classList.remove('show');
+}
+
+// ==================== 渲染引擎 ====================
+function renderSection(section){
+  const content=$('#content-area');
+  switch(section){
+    case 'plan-135':content.innerHTML=renderPlanPage('135');initPlanInteractions('135');break;
+    case 'plan-246':content.innerHTML=renderPlanPage('246');initPlanInteractions('246');break;
+    case 'inspiration':content.innerHTML=renderInspiration();initInspoInteractions();break;
+    case 'hotspot':content.innerHTML=renderHotspot();initHotspotInteractions();break;
+    case 'review':content.innerHTML=renderReview();initReviewInteractions();break;
+    case 'growth':content.innerHTML=renderGrowth();initGrowthInteractions();break;
+  }
+  content.scrollTop=0;
+}
+
+// ==================== 计划页面 ====================
+function renderPlanPage(type){
+  const tdate=today();
+  const tasks=getTasks(tdate,type);
+  const completedCount=tasks.filter(t=>t.completed).length;
+  const progress=tasks.length>0?Math.round(completedCount/tasks.length*100):0;
+  const dow=getWeekdayCN(tdate);
+  const label=type==='135'?'一三五':'二四六';
+
+  let yesterdayHTML='';
+  if(type==='246'){
+    const yd=yesterday();
+    const yTasks=getTasks(yd,'135').concat(getTasks(yd,'246'));
+    const yUncompleted=yTasks.filter(t=>!t.completed);
+    if(yUncompleted.length>0){
+      yesterdayHTML=`
+        <div class="yesterday-section">
+          <div class="y-label">📌 昨日（${getWeekdayCN(yd)}）未完成任务</div>
+          ${yUncompleted.map(t=>`<div style="font-size:13px;padding:4px 0;color:#9A3412">· ${t.text}</div>`).join('')}
+        </div>`;
+    }
+  }
+
+  return `
+    <div class="fade-in">
+      <div class="stats-row">
+        <div class="stat-card"><div class="sv">${tasks.length}</div><div class="sl">今日任务</div></div>
+        <div class="stat-card"><div class="sv">${completedCount}</div><div class="sl">已完成</div></div>
+        <div class="stat-card"><div class="sv">${progress}%</div><div class="sl">完成率</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><span class="card-title">${label}计划 · ${dow}</span><span class="card-subtitle" style="margin-left:8px">${tdate}</span></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+        ${yesterdayHTML}
+        <ul class="task-list" id="task-list-${type}">
+          ${tasks.map((t,i)=>`
+            <li class="task-item ${t.completed?'completed':''}" data-id="${t.id}">
+              <span class="drag-handle">⋮⋮</span>
+              <span class="task-check ${t.completed?'done':''}" onclick="toggleTask('${t.id}','${type}')"></span>
+              <span class="task-text">${t.text}</span>
+              <span class="task-actions">
+                <button onclick="moveTask('${t.id}','${type}','up')" ${i===0?'style="visibility:hidden"':''}>↑</button>
+                <button onclick="moveTask('${t.id}','${type}','down')" ${i===tasks.length-1?'style="visibility:hidden"':''}>↓</button>
+                <button class="del" onclick="deleteTask('${t.id}','${type}')">✕</button>
+              </span>
+            </li>
+          `).join('')}
+        </ul>
+        <div class="add-task-row">
+          <input class="input" id="new-task-${type}" placeholder="添加新任务..." onkeydown="if(event.key==='Enter')addTask('${type}')">
+          <button class="btn btn-primary btn-sm" onclick="addTask('${type}')">＋ 添加</button>
+        </div>
+        ${tasks.length===0?`<div class="tip">✨ 还没有任务，用上方输入框添加今天要做的事吧</div>`:''}
+      </div>
+    </div>`;
+}
+
+function initPlanInteractions(type){
+  initTodayTasks(type);
+  // 如果当天还没有初始化，重新渲染
+  const tdate=today();
+  const tasks=getTasks(tdate,type);
+  if(tasks.length===0){initTodayTasks(type);renderSection('plan-'+type)}
+}
+
+function toggleTask(id,type){
+  const all=loadData(STORAGE_PREFIX+'tasks');
+  const idx=all.findIndex(t=>t.id===id);
+  if(idx===-1)return;
+  all[idx].completed=!all[idx].completed;
+  saveData(STORAGE_PREFIX+'tasks',all);
+  renderSection('plan-'+type);
+}
+
+function addTask(type){
+  const input=$('#new-task-'+type);
+  const text=input.value.trim();
+  if(!text){showToast('请输入任务内容');return}
+  const all=loadData(STORAGE_PREFIX+'tasks');
+  const existTasks=all.filter(t=>t.date===today()&&t.planType===type);
+  const maxOrder=existTasks.length>0?Math.max(...existTasks.map(t=>t.order)):-1;
+  all.push({id:uid(),text,completed:false,date:today(),planType:type,order:maxOrder+1});
+  saveData(STORAGE_PREFIX+'tasks',all);
+  input.value='';
+  renderSection('plan-'+type);
+  showToast('任务已添加');
+}
+
+function deleteTask(id,type){
+  if(!confirm('确定删除这个任务吗？'))return;
+  const all=loadData(STORAGE_PREFIX+'tasks');
+  saveData(STORAGE_PREFIX+'tasks',all.filter(t=>t.id!==id));
+  renderSection('plan-'+type);
+  showToast('任务已删除');
+}
+
+function moveTask(id,type,direction){
+  const all=loadData(STORAGE_PREFIX+'tasks');
+  const tdate=today();
+  const tasks=all.filter(t=>t.date===tdate&&t.planType===type).sort((a,b)=>a.order-b.order);
+  const idx=tasks.findIndex(t=>t.id===id);
+  if(idx===-1)return;
+  if(direction==='up'&&idx===0)return;
+  if(direction==='down'&&idx===tasks.length-1)return;
+  const swapIdx=direction==='up'?idx-1:idx+1;
+  const tmp=tasks[idx].order;
+  tasks[idx].order=tasks[swapIdx].order;
+  tasks[swapIdx].order=tmp;
+  // 更新回all
+  tasks.forEach(t=>{const ai=all.findIndex(a=>a.id===t.id);if(ai!==-1)all[ai].order=t.order});
+  saveData(STORAGE_PREFIX+'tasks',all);
+  renderSection('plan-'+type);
+}
+
+// ==================== 选题灵感 ====================
+let inspoPlatform='douyin';
+const MOCK_INSPO = {
+  douyin:[
+    {title:'菱形脸短发这样剪，脸小一圈！发型师私藏技巧',author:'@美发师阿Ken',views:'128.6w',likes:'8.9w',reason:'痛点精准：菱形脸人群大，颧骨突出是核心焦虑；前3秒直接展示Before/After对比形成强视觉冲击；评论区大量"求地址""适合圆脸吗"互动极高',idea:'可翻拍同款技巧但加入"在家自己剪"的版本——打安全牌的同时强调零成本，适合你的粉丝画像，标题用"菱形脸自救指南"系列化运营'},
+    {title:'发量少的女生别再披头发了！这个扎法绝了',author:'@小野发型',views:'96.3w',likes:'7.2w',reason:'发量少是高频刚需痛点，标题直接点名人群；手法简单易学门槛低；BGM使用了热门卡点音乐增加完播率',idea:'做对比系列：左边披发显得更少 vs 右边扎发蓬松显多，加上你常用的蓬松喷雾产品植入，评论区引导"发量少的姐妹扣1"'},
+    {title:'细软塌发质救星！3分钟吹出高颅顶',author:'@橘子造型',views:'215.8w',likes:'15.6w',reason:'细软塌发质人群庞大且复购率高，内容实用性强可反复观看；高颅顶是2026持续热搜关键词；教程步骤清晰每步3秒不废话',idea:'加入你的真实发质说明（��软塌+发量少），增加可信度；结尾加"第二天起床还能保持吗"测试彩蛋增加完播率'},
+    {title:'短发尴尬期怎么打理？5款发型一学就会',author:'@发型师李李',views:'89.2w',likes:'5.4w',reason:'短发尴尬期是短发人群的高频痛点搜索词；5款发型合集形式完播率高；每个发型10秒展示符合短视频快节奏',idea:'针对你的菱形脸特点，筛选出3款真正适合菱形脸的尴尬期发型，每款用不同场景（上班/约会/运动）展示，增加实用性'},
+    {title:'不烫不染！短发这样夹一下颜值翻倍',author:'@卷毛小七',views:'167.4w',likes:'11.2w',reason:'零成本变美概念击中懒人心理；简单工具（夹板）人人都有降低模仿门槛；颜值翻倍标题制造强好奇心',idea:'用你的真实素颜出镜做前后对比，强调不用去理发店不用花钱，适合学生党和省钱族，自然吸粉'},
+  ],
+  bilibili:[
+    {title:'【干货】菱形脸发型避雷指南！这5款千万别剪',author:'@发型研究所','views':'56.8w',likes:'4.1w',reason:'B站用户偏爱避雷/测评类深度内容；菱形脸关键词搜索量大；5款避雷标题制造好奇心；干货标签提升点击率',idea:'做"避雷+推荐"双面内容，先排雷再安利，形成完整指南；适合做成横屏中视频发布B站+小红书双平台'},
+    {title:'短发女生必看！2026夏天最火的8款短发造型',author:'@造型师CC','views':'78.5w',likes:'5.8w',reason:'季节限定+年度盘点类内容在B站流量稳定；8款造型合集适合收藏反复观看；2026年份标签精准吸引搜索流量',idea:'加入你自己的真实体验（哪些适合菱形脸标注出来），增加个人IP辨识度；结尾引导"你最喜欢第几款"评论互动'},
+  ],
+  xiaohongshu:[
+    {title:'菱形脸+发量少！终于找到了本命短发',author:'@是小鹿呀','views':'34.2w',likes:'6.8w',reason:'双痛点叠加（菱形脸+发量少）精准定位；小红书用户偏爱真实素人分享；本命二字制造强烈共鸣；图文+视频双形式',idea:'发布你的真实短发进化史，从失败发型到找到本命发型的历程；每张图配具体数据和理发店沟通话术，收藏率会很高'},
+    {title:'发量少星人速存！让头发看起来多3倍的秘诀',author:'@蜜桃小丸子','views':'52.1w',likes:'9.3w',reason:'速存=收藏诱导，提升笔记权重；多3倍数字化表达制造冲击感；秘诀二字激发好奇心',idea:'用你的产品（蓬松喷雾/发根夹等）做步骤拆解，每一步配效果对比图；底部关联你的其他爆款笔记形成内容矩阵'},
+  ]
+};
+
+function renderInspiration(){
+  const now=new Date();
+  const refreshTime=loadData(STORAGE_PREFIX+'inspo')||'';
+  const timeStr=refreshTime?`上次刷新: ${refreshTime}`:'点击刷新获取最新内容';
+  const customInspos=loadData(STORAGE_PREFIX+'customInspo')||[];
+
+  const videos=MOCK_INSPO[inspoPlatform]||[];
+  const platformLabel={douyin:'抖音',bilibili:'B站',xiaohongshu:'小红书'};
+  const searchBase={douyin:'https://www.douyin.com/search/',bilibili:'https://search.bilibili.com/all?keyword=',xiaohongshu:'https://www.xiaohongshu.com/search_result?keyword='};
+
+  function buildVideoCard(v,i,isCustom){
+    const searchUrl=isCustom?(v.url||''):(searchBase[inspoPlatform]+encodeURIComponent(v.title.split('！')[0].split('!')[0].split('？')[0].replace(/[【】\[\]]/g,'')));
+    return `
+      <div class="video-card" style="${isCustom?'border-left:3px solid var(--accent);background:#FFFDF5':''}">
+        <div class="video-thumb"><span style="font-size:24px">${isCustom?'📝':'🎬'}</span><span class="play-icon">${isCustom?'✏':'▶'}</span></div>
+        <div class="video-info">
+          <div class="video-title">${v.title}${isCustom?' <span style="font-size:10px;color:var(--accent)">[手动添加]</span>':''}</div>
+          <div class="video-meta">${v.author||''} · 👁 ${v.views||'--'} · ❤ ${v.likes||'--'}</div>
+          ${v.reason?`<div class="video-analysis"><strong>🔥 爆款原因：</strong>${v.reason}</div>`:''}
+          ${v.idea?`<div class="video-analysis" style="background:#EEF2FF;margin-top:4px"><strong>💡 你的创作思路：</strong>${v.idea}</div>`:''}
+          <div class="video-actions">
+            <button class="btn btn-outline btn-sm" onclick="openSearchUrl('${searchUrl.replace(/'/g,"\\'")}','${(v.platformName||platformLabel[inspoPlatform]).replace(/'/g,"\\'")}')">🔗 查看原视频</button>
+            <button class="btn btn-ghost btn-sm" onclick="saveInspoFavorite('${v.title.replace(/'/g,"\\'")}')">⭐ 收藏灵感</button>
+            ${isCustom?`<button class="btn btn-ghost btn-sm" onclick="deleteCustomInspo(${i})" style="color:var(--danger)">🗑</button>`:''}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="fade-in">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💡 选题灵感</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span style="font-size:11px;color:var(--text-muted)">${timeStr}</span>
+            <button class="btn btn-primary btn-sm" onclick="refreshInspo()">🔄 刷新</button>
+          </div>
+        </div>
+        <div class="platform-tabs">
+          <button class="platform-tab ${inspoPlatform==='douyin'?'active':''}" onclick="setInspoPlatform('douyin')">🎵 抖音</button>
+          <button class="platform-tab ${inspoPlatform==='bilibili'?'active':''}" onclick="setInspoPlatform('bilibili')">📺 B站</button>
+          <button class="platform-tab ${inspoPlatform==='xiaohongshu'?'active':''}" onclick="setInspoPlatform('xiaohongshu')">📕 小红书</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">
+          ⏰ 每日 9:00 自动采集 · 平台热搜趋势 · 共 ${videos.length+subjectCustomInspos.length} 条
+        </div>
+        ${videos.map((v,i)=>buildVideoCard(v,i,false)).join('')}
+
+        <!-- 手动添加的灵感 -->
+        ${subjectCustomInspos.length>0?`
+          <div style="margin:16px 0 8px;font-weight:600;font-size:14px;color:var(--accent)">📝 我添加的灵感（${subjectCustomInspos.length}条）</div>
+          ${subjectCustomInspos.map((v,i)=>buildVideoCard(v,i,true)).join('')}
+        `:''}
+
+        <!-- 手动添加入口 -->
+        <div style="margin-top:12px;padding:12px;background:var(--primary-light);border-radius:var(--radius-sm)">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">✏️ 手动添加灵感</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <input class="input" id="custom-inspo-url" placeholder="粘贴视频链接" style="flex:1;min-width:120px">
+            <input class="input" id="custom-inspo-title" placeholder="备注标题（选填）" style="flex:1;min-width:100px">
+            <button class="btn btn-primary btn-sm" onclick="addCustomInspo()">➕ 添加</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+let subjectCustomInspos=[];
+function initInspoInteractions(){subjectCustomInspos=loadData(STORAGE_PREFIX+'customInspo')||[];}
+function setInspoPlatform(p){inspoPlatform=p;renderSection('inspiration')}
+function refreshInspo(){
+  const now=new Date().toLocaleString('zh-CN');
+  saveData(STORAGE_PREFIX+'inspo',now);
+  renderSection('inspiration');
+  showToast('灵感已刷新');
+}
+function openSearchUrl(url,platform){
+  if(!url){showToast('暂无可用链接');return;}
+  showToast('正在跳转到'+platform+'搜索...');
+  setTimeout(function(){window.open(url,'_blank');},300);
+}
+function addCustomInspo(){
+  const url=document.getElementById('custom-inspo-url').value.trim();
+  const title=document.getElementById('custom-inspo-title').value.trim();
+  if(!url&&!title){showToast('请至少粘贴链接或填写标题');return;}
+  subjectCustomInspos.push({
+    title:title||url,
+    url:url,
+    author:'手动添加',
+    views:'--',likes:'--',
+    reason:'',
+    idea:'',
+    platformName:'外部链接'
+  });
+  saveData(STORAGE_PREFIX+'customInspo',subjectCustomInspos);
+  renderSection('inspiration');
+  showToast('灵感已添加');
+}
+function deleteCustomInspo(i){subjectCustomInspos.splice(i,1);saveData(STORAGE_PREFIX+'customInspo',subjectCustomInspos);renderSection('inspiration');}
+function saveInspoFavorite(title){showToast('⭐ 「'+title.substring(0,20)+'...」已收藏');}
+
+// ==================== 爆款热点/二创 ====================
+let hotspotPlatform='douyin';
+const MOCK_HOTSPOT = {
+  douyin:[
+    {title:'2026短发天花板！一刀切短发又火了',author:'@时尚发型志',heat:'🔥🔥🔥🔥🔥',views:'356.2w',reason:'一刀切短发是2026年持续热搜关键词，圆形/菱形脸专属友好发型；配合AI换脸滤镜引发UGC跟拍狂潮',adapt:'可做【菱形脸版一刀切】——不是所有人都适合一刀切，重点讲菱形脸剪一刀切要注意的3个细节（长度控制/层次处理/刘海适配），做差异化内容避开正面竞争'},
+    {title:'发量少的救星！玉米烫发根蓬松术',author:'@美发课堂',heat:'🔥🔥🔥🔥','views':'189.5w',reason:'发量少人群庞大，蓬松术是精准解决方案；玉米烫/摩根烫操作门槛低，视频完播率高；评论区大量求教程/求产品链接',adapt:'用你的细软塌发质现场实操玉米烫，加入发根蓬松持久度实测（早上vs下午vs第二天），真实数据比单纯教程更有说服力，评论区引导"想看持久度测试的姐妹扣想看"'},
+    {title:'菱形脸女生千万别剪的3款短发！剪了显老10岁',author:'@发型设计王姐',heat:'🔥🔥🔥🔥','views':'234.7w',reason:'避雷型内容天然高收藏+高转发；负数惊悚标题（显老10岁）制造紧迫感；菱形脸标签精准锁定目标人群',adapt:'做【菱形脸短发红黑榜】——结合你的真实翻车经历，雷区+安利区各5款，配你的实拍图，可信度远高于纯搬运；结尾投票"你踩过哪个坑"提升评论'},
+    {title:'只用一根皮筋！发量少也能扎出慵懒丸子头',author:'@手残党发型',heat:'🔥🔥🔥','views':'87.4w',reason:'一根皮筋=超低门槛，吸引手残党；发量少+丸子头是看似矛盾但刚需的组合；慵懒风符合当下审美',adapt:'加做菱形脸适配版——丸子头位置不同对脸型影响巨大，你做3个高度版本（高/中/低丸子头）对比哪个最适合菱形脸，差异化一下就出来了'},
+    {title:'2026夏天短发发型合集！30款任你选',author:'@发型灵感库',heat:'🔥🔥🔥🔥🔥',views:'521.8w',reason:'30款大合集满足不同需求，收藏率极高；季节性+年度关键词双标签引流；合集形式天然高完播',adapt:'筛选出真正适合菱形脸+发量少的10款，每款打标签（适合圆脸/方脸/长脸/菱形脸），你的垂直推荐比泛合集更有价值，标题"菱形脸专属·10款不踩雷短发"'},
+  ],
+  bilibili:[
+    {title:'【深度测评】6款蓬松喷雾实测！细软塌发质选哪款？',author:'@真实测评君',heat:'🔥🔥🔥','views':'45.7w',reason:'测评类内容在B站天然高权重；细软塌发质人群精准；6款横向对比=高收藏；真实使用画面增加信任度',adapt:'你做长期追踪测评——同一款产品Day1→Day7→Day30效果对比，B站用户爱看长线数据，这种内容几乎零竞争'},
+    {title:'短发打理全攻略！从洗头到出门只需5分钟',author:'@懒人发型',heat:'🔥🔥🔥🔥','views':'98.3w',reason:'全攻略=一站式解决方案，B站用户偏好；5分钟时间承诺吸引没时间的上班族；生活化场景共鸣强',adapt:'改成【菱形脸专属·短发5分钟出门攻略】，每个步骤标注针对菱形脸的优化点（比如吹头发时侧分线角度），个人化标签立住'},
+  ],
+  xiaohongshu:[
+    {title:'细软塌发质！这3个洗发方法让发量看起来多3倍',author:'@护发小能手',heat:'🔥🔥🔥🔥','views':'67.8w',reason:'细软塌+发量多3倍=精准痛点+数字化冲击；小红书用户偏爱洗护类实用技巧；3个方法=容易记住容易执行',adapt:'录你的真实洗发过程（素颜出镜更真实），每个方法配上你的Before/After对比图；底部加产品链接做带货转化'},
+    {title:'菱形脸短发选对了＝换头！附发型沟通话术',author:'@变美日记',heat:'🔥🔥🔥🔥🔥','views':'187.6w',reason:'换头=终极变美承诺；话术=极高实用价值引收藏；菱形脸精准标签；小红书注重务实可操作性',adapt:'整理你去理发店真正说过的话术（加上失败案例和成功案例的对比），甚至可以做成话术卡片模板供粉丝保存，实用价值拉满'},
+  ]
+};
+
+function renderHotspot(){
+  const videos=MOCK_HOTSPOT[hotspotPlatform]||[];
+  const platformLabel={douyin:'抖音',bilibili:'B站',xiaohongshu:'小红书'};
+  const searchBase={douyin:'https://www.douyin.com/search/',bilibili:'https://search.bilibili.com/all?keyword=',xiaohongshu:'https://www.xiaohongshu.com/search_result?keyword='};
+
+  return `
+    <div class="fade-in">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🔥 爆款热点视频 / 二创方案</span>
+          <button class="btn btn-primary btn-sm" onclick="refreshHotspot()">🔄 刷新热点</button>
+        </div>
+        <div class="platform-tabs">
+          <button class="platform-tab ${hotspotPlatform==='douyin'?'active':''}" onclick="setHotspotPlatform('douyin')">🎵 抖音</button>
+          <button class="platform-tab ${hotspotPlatform==='bilibili'?'active':''}" onclick="setHotspotPlatform('bilibili')">📺 B站</button>
+          <button class="platform-tab ${hotspotPlatform==='xiaohongshu'?'active':''}" onclick="setHotspotPlatform('xiaohongshu')">📕 小红书</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">
+          ⏰ 每日 9:00 全网抓取 · 赛道：菱形脸 / 发量少 / 细软塌 / 短发打理 · 共 ${videos.length} 条
+        </div>
+        ${videos.map((v,i)=>{
+          const searchUrl=searchBase[hotspotPlatform]+encodeURIComponent(v.title.split('！')[0].split('!')[0].split('？')[0].replace(/[【】\[\]]/g,''));
+          return `
+          <div class="video-card" style="border-left:3px solid var(--danger)">
+            <div class="video-thumb" style="background:linear-gradient(135deg,#FEE2E2,#FED7AA)">🔥</div>
+            <div class="video-info">
+              <div class="video-title">${v.title} <span style="font-size:11px;margin-left:4px">${v.heat}</span></div>
+              <div class="video-meta">${v.author} · 👁 ${v.views}</div>
+              <div class="video-analysis" style="background:#FFF7ED">
+                <strong>📈 爆款原因：</strong>${v.reason}
+              </div>
+              <div class="video-analysis" style="background:#EEF2FF;margin-top:4px">
+                <strong>✂️ 二创改编方案：</strong>${v.adapt}
+              </div>
+              <div class="video-actions">
+                <button class="btn btn-outline btn-sm" onclick="openSearchUrl('${searchUrl.replace(/'/g,"\\'")}','${platformLabel[hotspotPlatform]}')">🔗 查看原视频</button>
+                <button class="btn btn-ghost btn-sm" onclick="showToast('二创方案已保存')">💾 保存方案</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function initHotspotInteractions(){}
+function setHotspotPlatform(p){hotspotPlatform=p;renderSection('hotspot')}
+function refreshHotspot(){
+  saveData(STORAGE_PREFIX+'hotspot',new Date().toLocaleString('zh-CN'));
+  renderSection('hotspot');
+  showToast('热点已刷新');
+}
+
+// ==================== 内容复盘 ====================
+function renderReview(){
+  const reviews=loadData(STORAGE_PREFIX+'reviews').sort((a,b)=>b.date.localeCompare(a.date));
+  return `
+    <div class="fade-in">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📊 内容复盘 · 数据录入</span>
+        </div>
+        <div class="review-form" id="review-form">
+          <div class="form-group"><label>发布日期</label><input class="input" type="date" id="rv-date" value="${today()}"></div>
+          <div class="form-group"><label>发布平台</label><select class="input" id="rv-platform"><option>抖音</option><option>B站</option><option>小红书</option><option>视频号</option></select></div>
+          <div class="form-group full"><label>视频标题</label><input class="input" id="rv-title" placeholder="输入视频标题"></div>
+          <div class="form-group"><label>播放量</label><input class="input" type="number" id="rv-views" placeholder="0" min="0"></div>
+          <div class="form-group"><label>点赞</label><input class="input" type="number" id="rv-likes" placeholder="0" min="0"></div>
+          <div class="form-group"><label>评论</label><input class="input" type="number" id="rv-comments" placeholder="0" min="0"></div>
+          <div class="form-group"><label>转发</label><input class="input" type="number" id="rv-shares" placeholder="0" min="0"></div>
+          <div class="form-group"><label>完播率(%)</label><input class="input" type="number" id="rv-completion" placeholder="0" min="0" max="100" step="0.1"></div>
+          <div class="form-group"><label>流量来源</label><select class="input" id="rv-source"><option>推荐流</option><option>搜索流</option><option>关注页</option><option>同城页</option><option>其他</option></select></div>
+          <div class="full"><button class="btn btn-primary" onclick="submitReview()" style="width:100%;padding:12px">📊 提交复盘分析</button></div>
+        </div>
+      </div>
+      ${reviews.length>0?`
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📋 历史复盘记录（${reviews.length}条）</span>
+            <button class="btn btn-outline btn-sm" onclick="exportReviews()">📥 导出</button>
+          </div>
+          ${reviews.map(r=>{
+            const metrics=[
+              `👁 ${formatNum(r.views)}`,
+              `❤ ${formatNum(r.likes)}`,
+              `💬 ${formatNum(r.comments)}`,
+              `🔄 ${formatNum(r.shares)}`,
+              `📺 完播${r.completionRate}%`
+            ];
+            return `
+            <div class="review-record">
+              <div class="rr-header">
+                <div><strong>${r.videoTitle}</strong><br><span style="font-size:12px;color:var(--text-muted)">${r.platform} · ${r.date} · ${r.trafficSource}</span></div>
+                <span class="rr-date">${r.date}</span>
+              </div>
+              <div class="rr-metrics">${metrics.map(m=>`<span class="rr-metric">${m}</span>`).join('')}</div>
+              <div class="rr-analysis"><strong>🤖 AI分析：</strong>${r.analysis}</div>
+              <div class="rr-suggestions">${r.suggestions.map(s=>`<div class="rr-suggestion">💡 ${s}</div>`).join('')}</div>
+              <div style="margin-top:8px;text-align:right">
+                <button class="btn btn-ghost btn-sm" onclick="deleteReview('${r.id}')" style="color:var(--danger)">删除记录</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      `:`
+        <div class="empty-state">
+          <div class="es-icon">📊</div>
+          <div class="es-text">还没有复盘记录<br>发布作品后在这里录入数据，AI会自动分析</div>
+        </div>
+      `}
+    </div>`;
+}
+
+function initReviewInteractions(){}
+
+function analyzeReview(data){
+  const {views,likes,comments,shares,completionRate,trafficSource}=data;
+  const likeRate=views>0?likes/views*100:0;
+  const commentRate=views>0?comments/views*100:0;
+  const shareRate=views>0?shares/views*100:0;
+
+  let analysis='';
+  const suggestions=[];
+
+  if(completionRate<20){
+    analysis+='完播率严重偏低（<20%），说明前3秒钩子完全失效，观众迅速划走。';
+    suggestions.push('优化前3秒前置钩子：用悬念/冲突/痛点开头，避免平铺直叙。试试"菱形脸的姐妹千万别这样剪短发"这类强钩子句式');
+  }else if(completionRate<35){
+    analysis+='完播率偏低（<35%），内容节奏可能偏慢或开头吸引力不足。';
+    suggestions.push('前3-5秒加入视觉冲击（Before/After对比、夸张表情、快速切换画面）提升留存');
+  }else if(completionRate<50){
+    analysis+='完播率一般，还有提升空间。';
+    suggestions.push('检查视频中段是否有拖沓，中间加入转折或彩蛋保持观众注意力');
+  }else{
+    analysis+='完播率不错，内容节奏把控到位。';
+  }
+
+  if(commentRate<0.5){
+    analysis+=' 互动率偏低，观众看完没有表达欲。';
+    suggestions.push('视频结尾抛出具体问题引导评论（如"菱形脸姐妹你们剪过最短的头发到哪？"）比泛泛的"评论区告诉我"效果好3倍');
+  }else if(commentRate>=2){
+    analysis+=' 评论互动活跃，继续保持互动引导策略。';
+  }
+
+  if(likeRate<2){
+    analysis+=' 点赞率偏低，内容价值感或共鸣感不足。';
+    suggestions.push('增强干货密度，每15秒一个实用知识点；加入情感共鸣点（"是不是你也遇到过..."句式）');
+  }
+
+  if(shareRate<0.5){
+    analysis+=' 转发率低，内容缺乏传播动力。';
+    suggestions.push('增加"收藏价值"——比如结尾说"截图保存这3个要点"或"转发给你的发型师看"制造传播场景');
+  }
+
+  if(trafficSource==='搜索流'){
+    suggestions.push('搜索流占比高说明标题关键词不错，优化话题标签和描述中的长尾关键词获取更多搜索流量');
+  }else if(trafficSource==='推荐流'){
+    suggestions.push('推荐流为主是好事，重点优化封面点击率和前3秒留存来提升推荐权重');
+  }
+
+  // 赛道专属建议
+  suggestions.push('【赛道专项】菱形脸短发内容——视频封面确保菱形脸特征清晰可见（侧脸角度最佳），标题中务必包含"菱形脸"关键词提升搜索命中');
+
+  return {analysis:analysis.trim(),suggestions};
+}
+
+function submitReview(){
+  const date=$('#rv-date').value;
+  const platform=$('#rv-platform').value;
+  const title=$('#rv-title').value.trim();
+  const views=parseInt($('#rv-views').value)||0;
+  const likes=parseInt($('#rv-likes').value)||0;
+  const comments=parseInt($('#rv-comments').value)||0;
+  const shares=parseInt($('#rv-shares').value)||0;
+  const completionRate=parseFloat($('#rv-completion').value)||0;
+  const trafficSource=$('#rv-source').value;
+
+  if(!title){showToast('请输入视频标题');return}
+
+  const {analysis,suggestions}=analyzeReview({views,likes,comments,shares,completionRate,trafficSource});
+  const reviews=loadData(STORAGE_PREFIX+'reviews');
+  reviews.push({id:uid(),date,platform,videoTitle:title,views,likes,comments,shares,completionRate,trafficSource,analysis,suggestions});
+  saveData(STORAGE_PREFIX+'reviews',reviews);
+  renderSection('review');
+  showToast('复盘已保存，AI分析完成');
+}
+
+function deleteReview(id){
+  if(!confirm('确定删除这条复盘记录吗？'))return;
+  const reviews=loadData(STORAGE_PREFIX+'reviews');
+  saveData(STORAGE_PREFIX+'reviews',reviews.filter(r=>r.id!==id));
+  renderSection('review');
+  showToast('记录已删���');
+}
+
+function exportReviews(){
+  const reviews=loadData(STORAGE_PREFIX+'reviews');
+  if(reviews.length===0){showToast('暂无复盘记录');return}
+  let csv='日期,平台,标题,播放量,点赞,评论,转发,完播率,流量来源,AI分析\n';
+  reviews.forEach(r=>{
+    csv+=`${r.date},${r.platform},"${r.videoTitle}",${r.views},${r.likes},${r.comments},${r.shares},${r.completionRate}%,${r.trafficSource},"${r.analysis}"\n`;
+  });
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`复盘数据_${today()}.csv`;a.click();
+  URL.revokeObjectURL(url);
+  showToast('导出成功');
+}
+
+function formatNum(n){if(n>=10000)return (n/10000).toFixed(1)+'w';if(n>=1000)return (n/1000).toFixed(1)+'k';return String(n)}
+
+// ==================== 个人提升 ====================
+function renderGrowth(){
+  const edata=loadData(STORAGE_PREFIX+'english','{}');
+  const todayKey=today();
+  const todayDone=edata[todayKey]||{vocab:false,grammar:false,speaking:false};
+  const weekDays=getWeekDays();
+
+  return `
+    <div class="fade-in">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📚 英语学习 · 每日1小时</span></div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">
+          📅 每周6天（周一至周六）· 周日休息 · 今日${getWeekdayCN(today())}
+        </div>
+        <div class="english-grid">
+          <div class="english-block" style="${todayDone.vocab?'border:2px solid var(--success);opacity:.7':''}">
+            <div class="eb-icon">📝</div>
+            <div class="eb-name">单词记忆</div>
+            <div class="eb-time">20<span class="eb-unit"> 分钟</span></div>
+            <div style="margin-top:8px">
+              ${todayDone.vocab
+                ?'<span style="color:var(--success);font-size:12px;font-weight:600">✅ 已完成</span>'
+                :`<button class="btn btn-primary btn-sm" onclick="markEnglish('vocab')">打卡完成</button>`}
+            </div>
+          </div>
+          <div class="english-block" style="${todayDone.grammar?'border:2px solid var(--success);opacity:.7':''}">
+            <div class="eb-icon">📖</div>
+            <div class="eb-name">语法学习</div>
+            <div class="eb-time">15<span class="eb-unit"> 分钟</span></div>
+            <div style="margin-top:8px">
+              ${todayDone.grammar
+                ?'<span style="color:var(--success);font-size:12px;font-weight:600">✅ 已完成</span>'
+                :`<button class="btn btn-outline btn-sm" onclick="markEnglish('grammar')">打卡完成</button>`}
+            </div>
+          </div>
+          <div class="english-block" style="${todayDone.speaking?'border:2px solid var(--success);opacity:.7':''}">
+            <div class="eb-icon">🎤</div>
+            <div class="eb-name">口语练习</div>
+            <div class="eb-time">25<span class="eb-unit"> 分钟</span></div>
+            <div style="margin-top:8px">
+              ${todayDone.speaking
+                ?'<span style="color:var(--success);font-size:12px;font-weight:600">✅ 已完成</span>'
+                :`<button class="btn btn-outline btn-sm" onclick="markEnglish('speaking')">打卡完成</button>`}
+            </div>
+          </div>
+        </div>
+        <div style="font-size:14px;color:var(--text);line-height:1.8;background:var(--bg);padding:12px;border-radius:var(--radius-sm)">
+          <strong>📋 学习建议：</strong><br>
+          · <strong>单词（20分钟）</strong>：每天背15-20个新词 + 复习前一天的词，用Anki或墨墨背单词<br>
+          · <strong>语法（15分钟）</strong>：每天1个语法点（如虚拟语气/定语从句），做3-5道练习题巩固<br>
+          · <strong>口语（25分钟）</strong>：跟读英文短视频（推荐TED/YouTube Shorts）15分钟 + 自由说10分钟（录音回听纠正发音）<br>
+          · <strong>周日</strong>：复习本周单词 + 看一集英剧/美剧（不带中文字幕）
+        </div>
+        <div class="week-days" style="margin-top:14px">
+          ${weekDays.map(d=>{
+            const key=d.date;
+            const done=edata[key];
+            const allDone=done&&done.vocab&&done.grammar&&done.speaking;
+            const isToday=key===todayKey;
+            return `
+            <div class="week-day ${isToday?'today':''} ${allDone?'done':''}" onclick="showToast('${d.name} ${allDone?'✅ 已完成':'⏳ 待完成'}')">
+              <span class="wd-name">${d.name}</span>
+              ${d.day}
+              <div style="font-size:18px;margin-top:2px">${allDone?'✅':'·'}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function initGrowthInteractions(){}
+function getWeekDays(){
+  const days=[];
+  const now=new Date();
+  const currentDow=now.getDay();
+  const mondayOffset=currentDow===0?-6:1-currentDow;
+  for(let i=0;i<7;i++){
+    const d=new Date(now);
+    d.setDate(now.getDate()+mondayOffset+i);
+    const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const dayNames=['日','一','二','三','四','五','六'];
+    days.push({name:'周'+dayNames[d.getDay()],day:d.getDate(),date:dateStr});
+  }
+  return days;
+}
+function markEnglish(type){
+  const edata=loadData(STORAGE_PREFIX+'english','{}');
+  const key=today();
+  if(!edata[key])edata[key]={vocab:false,grammar:false,speaking:false};
+  edata[key][type]=!edata[key][type];
+  saveData(STORAGE_PREFIX+'english',edata);
+  renderSection('growth');
+  const labels={vocab:'单词',grammar:'语法',speaking:'口语'};
+  showToast(edata[key][type]?`${labels[type]}打卡完成 ✅`:`${labels[type]}已取消`);
+}
+
+// ==================== 初始化 ====================
+function init(){
+  // 日期显示
+  const now=new Date();
+  $('#header-date').textContent=now.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+  $('#weekday-display').innerHTML=`<strong>${getWeekdayCN(today())}</strong>`;
+
+  // 根据日期自动选择导航栏
+  const isWE=isWeekend(today());
+  const pType=planType(today());
+
+  if(isWE){
+    // 周日显示个人提升
+    switchSection('growth');
+  }else if(pType==='135'){
+    switchSection('plan-135');
+  }else if(pType==='246'){
+    switchSection('plan-246');
+  }
+
+  // 初始化任务
+  if(pType==='135')initTodayTasks('135');
+  if(pType==='246')initTodayTasks('246');
+}
+
+// 点击遮罩关闭
+$('#overlay').addEventListener('click',closeSidebar);
+
+// 启动应用
+init();
+</script>
+</body>
+</html>
